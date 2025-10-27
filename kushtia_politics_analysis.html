@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কুষ্টিয়া রাজনৈতিক বিশ্লেষণ</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Kalpurush', 'SolaimanLipi', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 20px 80px rgba(0,0,0,0.3);
+        }
+        
+        .slide {
+            min-height: 100vh;
+            padding: 60px 80px;
+            position: relative;
+        }
+        
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #006a4e 0%, #00a86b 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .title-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        .title-slide .subtitle {
+            font-size: 1.8em;
+            margin: 20px 0;
+            opacity: 0.95;
+        }
+        
+        /* Content Slides */
+        .content-slide {
+            background: linear-gradient(to bottom, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .slide-title {
+            text-align: center;
+            font-size: 2.8em;
+            color: #006a4e;
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 5px;
+            background: linear-gradient(90deg, #006a4e, #00a86b);
+            border-radius: 3px;
+        }
+        
+        /* Chart Containers */
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin: 30px 0;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+        
+        .chart-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* Info Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left: 6px solid #006a4e;
+            transition: transform 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        
+        .info-card h3 {
+            font-size: 1.6em;
+            color: #006a4e;
+            margin-bottom: 15px;
+        }
+        
+        .info-card p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        /* Strategy Cards */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .strategy-card {
+            background: linear-gradient(135deg, #00a86b 0%, #00d084 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .strategy-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+        }
+        
+        .strategy-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid rgba(255,255,255,0.4);
+            padding-bottom: 15px;
+        }
+        
+        .strategy-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .strategy-card li {
+            margin: 15px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        .strategy-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            font-size: 1.4em;
+            color: #fff;
+        }
+        
+        /* Stats Display */
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 15px;
+            border-top: 5px solid #006a4e;
+        }
+        
+        .stat-number {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #006a4e;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1.3em;
+            color: #666;
+        }
+        
+        /* Comparison Table */
+        .comparison-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 30px 0;
+        }
+        
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #006a4e 0%, #00a86b 100%);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-size: 1.3em;
+        }
+        
+        .comparison-table td {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1em;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            background: #006a4e;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .nav-btn:hover {
+            background: #00a86b;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        
+        .slide-indicator {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            background: rgba(0, 106, 78, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            z-index: 1000;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #ffd700 0%, #ffed4e 100%);
+            padding: 3px 8px;
+            border-radius: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-indicator">স্লাইড <span id="currentSlide">1</span> / 8</div>
+    
+    <div class="container">
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide" data-slide="1">
+            <h1>🗳️ কুষ্টিয়া জেলা রাজনৈতিক বিশ্লেষণ</h1>
+            <p class="subtitle">ডাটা-ভিত্তিক সমীক্ষা ও বিএনপির জয়ের কৌশল</p>
+            <p class="subtitle" style="font-size: 1.4em; margin-top: 40px;">
+                <strong>কুতুব উদ্দিন আহমেদ</strong><br>
+                আহবায়ক, বিএনপি কুষ্টিয়া জেলা
+            </p>
+        </div>
+
+        <!-- Slide 2: National Political Parties -->
+        <div class="slide content-slide hidden" data-slide="2">
+            <h2 class="slide-title">🏛️ বাংলাদেশের রাজনৈতিক দলসমূহ</h2>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-number">51+</div>
+                    <div class="stat-label">নিবন্ধিত দল</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">66+</div>
+                    <div class="stat-label">নতুন দল (২০২৪-২৫)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">3-4</div>
+                    <div class="stat-label">প্রধান দল</div>
+                </div>
+            </div>
+            
+            <div class="comparison-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>রাজনৈতিক দল</th>
+                            <th>প্রতিষ্ঠা</th>
+                            <th>মতাদর্শ</th>
+                            <th>অবস্থা</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>বাংলাদেশ জাতীয়তাবাদী দল (বিএনপি)</strong></td>
+                            <td>১৯৭৮</td>
+                            <td>বাংলাদেশী জাতীয়তাবাদ</td>
+                            <td><span class="highlight">সক্রিয়</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>আওয়ামী লীগ</strong></td>
+                            <td>১৯৪৯</td>
+                            <td>বাঙালি জাতীয়তাবাদ</td>
+                            <td>নিষিদ্ধ/নির্বাসিত</td>
+                        </tr>
+                        <tr>
+                            <td><strong>জামায়াতে ইসলামী</strong></td>
+                            <td>১৯৪১</td>
+                            <td>ইসলামী আদর্শ</td>
+                            <td><span class="highlight">সক্রিয়</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>ন্যাশনাল সিটিজেন পার্টি (এনসিপি)</strong></td>
+                            <td>২০২৫</td>
+                            <td>যুব আন্দোলন</td>
+                            <td><span class="highlight">নতুন</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>জাতীয় পার্টি</strong></td>
+                            <td>১৯৮৬</td>
+                            <td>কেন্দ্রবাদী</td>
+                            <td>দুর্বল</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 3: National Survey Results -->
+        <div class="slide content-slide hidden" data-slide="3">
+            <h2 class="slide-title">📊 জাতীয় জনমত সমীক্ষা ২০২৫</h2>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">দলীয় জনপ্রিয়তা (সেপ্টেম্বর ২০২৫)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="nationalPollChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🥇 বিএনপি</h3>
+                    <p><strong>৪১.৩%</strong> জনসমর্থন</p>
+                    <p>প্রধান বিরোধী দল হিসেবে সবচেয়ে জনপ্রিয়</p>
+                </div>
+                <div class="info-card">
+                    <h3>🥈 জামায়াত</h3>
+                    <p><strong>৩০.৩%</strong> জনসমর্থন</p>
+                    <p>যুব ভোটারদের মধ্যে শক্তিশালী অবস্থান</p>
+                </div>
+                <div class="info-card">
+                    <h3>🥉 আওয়ামী লীগ</h3>
+                    <p><strong>১৯%</strong> জনসমর্থন</p>
+                    <p>নিষেধাজ্ঞার পরও নির্দিষ্ট ভিত্তি বজায়</p>
+                </div>
+                <div class="info-card">
+                    <h3>🆕 এনসিপি</h3>
+                    <p><strong>৫%</strong> জনসমর্থন</p>
+                    <p>ছাত্র আন্দোলনের নতুন শক্তি</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Youth Voter Analysis -->
+        <div class="slide content-slide hidden" data-slide="4">
+            <h2 class="slide-title">👨‍🎓 যুব ভোটার বিশ্লেষণ (১৫-৩৫ বছর)</h2>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">যুব ভোটারদের পছন্দ (SANEM সমীক্ষা, জুলাই ২০২৫)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="youthVoterChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-number">৪৫.৯M</div>
+                    <div class="stat-label">যুব ভোটার (১৫-২৯)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">৭৬.৮%</div>
+                    <div class="stat-label">ভোট দিতে ইচ্ছুক</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">৮২.৭%</div>
+                    <div class="stat-label">রাজনীতিতে অনাগ্রহী</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Kushtia Political Situation -->
+        <div class="slide content-slide hidden" data-slide="5">
+            <h2 class="slide-title">🏘️ কুষ্টিয়ার রাজনৈতিক পরিস্থিতি</h2>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🗳️ নির্বাচনী ইতিহাস</h3>
+                    <p>কুষ্টিয়া ঐতিহ্যগতভাবে আওয়ামী লীগের শক্ত ঘাঁটি ছিল (১৯৭১-এর প্রথম সরকার এখানে গঠিত)</p>
+                    <p>সাম্প্রতিক বছরগুলোতে বিএনপি শক্তিশালী হচ্ছে</p>
+                </div>
+                <div class="info-card">
+                    <h3>📍 গুরুত্বপূর্ণ তথ্য</h3>
+                    <p><strong>জনসংখ্যা:</strong> ২১.৫ লক্ষ</p>
+                    <p><strong>গ্রামীণ:</strong> ৭৮.৭%</p>
+                    <p><strong>যুব (১৫-২৯):</strong> ~৩.৬৪ লক্ষ (১৭%)</p>
+                </div>
+                <div class="info-card">
+                    <h3>⚖️ বর্তমান পরিস্থিতি</h3>
+                    <p>আওয়ামী লীগ নিষিদ্ধ - রাজনৈতিক শূন্যতা</p>
+                    <p>বিএনপির জন্য সুবর্ণ সুযোগ</p>
+                    <p>জামায়াত ও এনসিপি প্রতিদ্বন্দ্বী</p>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">কুষ্টিয়ায় প্রত্যাশিত ভোট বিন্যাস (জাতীয় ট্রেন্ড অনুযায়ী)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="kushtiaEstimateChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: BNP's Challenges -->
+        <div class="slide content-slide hidden" data-slide="6">
+            <h2 class="slide-title">⚠️ বিএনপির চ্যালেঞ্জসমূহ</h2>
+            
+            <div class="info-grid">
+                <div class="info-card" style="border-left-color: #dc3545;">
+                    <h3>🔴 সাংগঠনিক দুর্বলতা</h3>
+                    <p>• তারেক রহমানের অনুপস্থিতি (২০০৮ থেকে লন্ডনে)</p>
+                    <p>• ঐক্যবদ্ধ নেতৃত্বের অভাব</p>
+                    <p>• তৃণমূল পর্যায়ে দুর্বল সংগঠন</p>
+                </div>
+                <div class="info-card" style="border-left-color: #dc3545;">
+                    <h3>🔴 জনমত সমস্যা</h3>
+                    <p>• চাঁদাবাজি ও দুর্নীতির অভিযোগ</p>
+                    <p>• সোশ্যাল মিডিয়ায় নেতিবাচক প্রচার</p>
+                    <p>• ৪১-৪২% এ স্থবির জনসমর্থন</p>
+                </div>
+                <div class="info-card" style="border-left-color: #dc3545;">
+                    <h3>🔴 প্রতিযোগিতা</h3>
+                    <p>• জামায়াতের দ্রুত বৃদ্ধি (১০% → ৩০%)</p>
+                    <p>• এনসিপির যুব আবেদন</p>
+                    <p>• রক্ষণশীল ভোট বিভাজন</p>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">জনসমর্থনের ধারা (মার্চ-সেপ্টেম্বর ২০২৫)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Winning Strategy -->
+        <div class="slide content-slide hidden" data-slide="7">
+            <h2 class="slide-title">🎯 বিজয়ের কৌশল: বিএনপি কীভাবে জিতবে</h2>
+            
+            <div class="strategy-grid">
+                <div class="strategy-card">
+                    <h3>১. তৃণমূল সংগঠন শক্তিশালীকরণ</h3>
+                    <ul>
+                        <li>প্রতিটি ইউনিয়নে সক্রিয় কমিটি গঠন</li>
+                        <li>মাসিক জনসভা ও মতবিনিময়</li>
+                        <li>গ্রাম পর্যায়ে নেতা তৈরি</li>
+                        <li>ডিজিটাল সদস্যপদ ব্যবস্থা</li>
+                    </ul>
+                </div>
+                
+                <div class="strategy-card">
+                    <h3>২. যুব ভোটার সংযুক্তি</h3>
+                    <ul>
+                        <li>যুব নেতৃত্ব প্রচার (৩৫ বছরের নিচে)</li>
+                        <li>কর্মসংস্থান ও শিক্ষা কর্মসূচি</li>
+                        <li>সোশ্যাল মিডিয়া প্রচারণা</li>
+                        <li>ছাত্রদল পুনর্গঠন (সহিংসতামুক্ত)</li>
+                    </ul>
+                </div>
+                
+                <div class="strategy-card">
+                    <h3>৩. জনসেবা ও দৃশ্যমানতা</h3>
+                    <ul>
+                        <li>নিয়মিত স্বাস্থ্য ক্যাম্প</li>
+                        <li>শিক্ষা সহায়তা (বৃত্তি/বই)</li>
+                        <li>দুর্যোগকালীন সহায়তা</li>
+                        <li>আইনি সহায়তা কেন্দ্র</li>
+                    </ul>
+                </div>
+                
+                <div class="strategy-card">
+                    <h3>৪. আদর্শিক স্পষ্টতা</h3>
+                    <ul>
+                        <li>দুর্নীতিমুক্ত রাজনীতির প্রতিশ্রুতি</li>
+                        <li>অর্থনৈতিক উন্নয়ন পরিকল্পনা</li>
+                        <li>সুশাসন ও গণতন্ত্রের নিশ্চয়তা</li>
+                        <li>স্থানীয় উন্নয়ন রোডম্যাপ</li>
+                    </ul>
+                </div>
+                
+                <div class="strategy-card">
+                    <h3>৫. চর ও প্রত্যন্ত এলাকায় কাজ</h3>
+                    <ul>
+                        <li>চরবাসীদের জন্য বিশেষ কর্মসূচি</li>
+                        <li>নৌকায় প্রচার (পদ্মা-গড়াই)</li>
+                        <li>শিক্ষা ও স্বাস্থ্যসেবা পৌঁছানো</li>
+                        <li>জমি রক্ষা আন্দোলন (নদী ভাঙন)</li>
+                    </ul>
+                </div>
+                
+                <div class="strategy-card">
+                    <h3>৬. নারী ও সংখ্যালঘু সম্প্রদায়</h3>
+                    <ul>
+                        <li>মহিলা নেতৃত্ব বৃদ্ধি</li>
+                        <li>নারী উন্নয়ন কর্মসূচি</li>
+                        <li>সংখ্যালঘু সুরক্ষা নিশ্চিতকরণ</li>
+                        <li>সামাজিক সমতা প্রচার</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Action Plan -->
+        <div class="slide content-slide hidden" data-slide="8">
+            <h2 class="slide-title">📋 কর্মপরিকল্পনা: পরবর্তী ৬ মাস</h2>
+            
+            <div class="comparison-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>সময়কাল</th>
+                            <th>কার্যক্রম</th>
+                            <th>লক্ষ্য</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>মাস ১-২</strong><br>(নভেম্বর-ডিসেম্বর)</td>
+                            <td>
+                                • সকল ইউনিয়নে কমিটি পুনর্গঠন<br>
+                                • তৃণমূল নেতা প্রশিক্ষণ<br>
+                                • সদস্যপদ অভিযান শুরু
+                            </td>
+                            <td>প্রতি ইউনিয়নে ১০০০+ সদস্য</td>
+                        </tr>
+                        <tr>
+                            <td><strong>মাস ৩-৪</strong><br>(জানুয়ারি-ফেব্রুয়ারি)</td>
+                            <td>
+                                • জনসেবা কর্মসূচি চালু<br>
+                                • যুব সমাবেশ ও প্রশিক্ষণ<br>
+                                • সোশ্যাল মিডিয়া টিম গঠন
+                            </td>
+                            <td>৫০+ সেবা ক্যাম্প, ১০,০০০ যুব সংযুক্তি</td>
+                        </tr>
+                        <tr>
+                            <td><strong>মাস ৫-৬</strong><br>(মার্চ-এপ্রিল)</td>
+                            <td>
+                                • ব্যাপক জনসভা<br>
+                                • ঘরে ঘরে যোগাযোগ<br>
+                                • ভোটার তালিকা হালনাগাদ
+                            </td>
+                            <td>৮০%+ ভোটারের সাথে সংযোগ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-number">৫৫%+</div>
+                    <div class="stat-label">লক্ষ্য জনসমর্থন</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">৫০,০০০+</div>
+                    <div class="stat-label">নতুন সদস্য</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">১০০%</div>
+                    <div class="stat-label">ইউনিয়ন কভারেজ</div>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card" style="border-left-color: #28a745;">
+                    <h3>✅ সাফল্যের চাবিকাঠি</h3>
+                    <p><strong>১. ঐক্য:</strong> দলের অভ্যন্তরীণ সংঘাত বন্ধ</p>
+                    <p><strong>২. স্বচ্ছতা:</strong> দুর্নীতি শূন্য-সহিষ্ণুতা</p>
+                    <p><strong>৩. জনসেবা:</strong> কথায় নয়, কাজে প্রমাণ</p>
+                    <p><strong>৪. যুব শক্তি:</strong> নতুন প্রজন্মকে সামনে আনা</p>
+                </div>
+                <div class="info-card" style="border-left-color: #ffc107;">
+                    <h3>⚡ দ্রুত পদক্ষেপ প্রয়োজন</h3>
+                    <p>• জামায়াত দ্রুত শক্তি অর্জন করছে</p>
+                    <p>• এনসিপি যুবদের আকর্ষণ করছে</p>
+                    <p>• প্রতিটি দিন গুরুত্বপূর্ণ</p>
+                    <p>• এখনই সময় মাঠ দখলের</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Slide -->
+        <div class="slide title-slide hidden" data-slide="9">
+            <h1>🇧🇩 বিএনপির বিজয় সুনিশ্চিত 🇧🇩</h1>
+            <p class="subtitle">সঠিক কৌশল + কঠোর পরিশ্রম + জনসেবা = ৫৫%+ ভোট</p>
+            
+            <div style="background: rgba(255,255,255,0.15); padding: 40px; border-radius: 25px; margin-top: 50px; backdrop-filter: blur(10px);">
+                <h2 style="font-size: 2.2em; margin-bottom: 25px;">আমাদের প্রতিশ্রুতি</h2>
+                <p style="font-size: 1.4em; line-height: 1.8;">
+                    ✓ দুর্নীতিমুক্ত কুষ্টিয়া<br>
+                    ✓ প্রতিটি যুবকের কর্মসংস্থান<br>
+                    ✓ মানসম্পন্ন শিক্ষা ও স্বাস্থ্য<br>
+                    ✓ উন্নত অবকাঠামো<br>
+                    ✓ নদী ভাঙন রোধ<br>
+                </p>
+            </div>
+            
+            <p style="margin-top: 50px; font-size: 1.3em;">
+                <strong>কুতুব উদ্দিন আহমেদ</strong><br>
+                আহবায়ক, বিএনপি কুষ্টিয়া জেলা<br>
+                বিশিষ্ট সমাজসেবক
+            </p>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">⬅ পূর্ববর্তী</button>
+        <button class="nav-btn" onclick="nextSlide()">পরবর্তী ➡</button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 9;
+
+        // Initialize all charts
+        window.addEventListener('load', function() {
+            initCharts();
+        });
+
+        function initCharts() {
+            // National Poll Chart
+            const ctx1 = document.getElementById('nationalPollChart');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: ['বিএনপি', 'জামায়াত', 'আওয়ামী লীগ', 'এনসিপি', 'অন্যান্য'],
+                        datasets: [{
+                            label: 'জনসমর্থন (%)',
+                            data: [41.3, 30.3, 19, 5, 4.4],
+                            backgroundColor: [
+                                'rgba(0, 106, 78, 0.8)',
+                                'rgba(76, 175, 80, 0.8)',
+                                'rgba(244, 67, 54, 0.8)',
+                                'rgba(33, 150, 243, 0.8)',
+                                'rgba(158, 158, 158, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(0, 106, 78, 1)',
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(244, 67, 54, 1)',
+                                'rgba(33, 150, 243, 1)',
+                                'rgba(158, 158, 158, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 50,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    },
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Youth Voter Chart
+            const ctx2 = document.getElementById('youthVoterChart');
+            if (ctx2) {
+                new Chart(ctx2, {
+                    type: 'pie',
+                    data: {
+                        labels: ['জামায়াত', 'বিএনপি', 'এনসিপি', 'আওয়ামী লীগ', 'অন্যান্য/অনিশ্চিত'],
+                        datasets: [{
+                            data: [35, 28, 15, 12, 10],
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.8)',
+                                'rgba(0, 106, 78, 0.8)',
+                                'rgba(33, 150, 243, 0.8)',
+                                'rgba(244, 67, 54, 0.8)',
+                                'rgba(158, 158, 158, 0.8)'
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    font: {
+                                        size: 14
+                                    },
+                                    padding: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Kushtia Estimate Chart
+            const ctx3 = document.getElementById('kushtiaEstimateChart');
+            if (ctx3) {
+                new Chart(ctx3, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['বিএনপি', 'জামায়াত', 'এনসিপি', 'অন্যান্য'],
+                        datasets: [{
+                            data: [43, 32, 15, 10],
+                            backgroundColor: [
+                                'rgba(0, 106, 78, 0.9)',
+                                'rgba(76, 175, 80, 0.9)',
+                                'rgba(33, 150, 243, 0.9)',
+                                'rgba(158, 158, 158, 0.9)'
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        size: 16
+                                    },
+                                    padding: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Trend Chart
+            const ctx4 = document.getElementById('trendChart');
+            if (ctx4) {
+                new Chart(ctx4, {
+                    type: 'line',
+                    data: {
+                        labels: ['মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর'],
+                        datasets: [
+                            {
+                                label: 'বিএনপি',
+                                data: [39, 40, 41, 41, 40.5, 41, 41.3],
+                                borderColor: 'rgba(0, 106, 78, 1)',
+                                backgroundColor: 'rgba(0, 106, 78, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            },
+                            {
+                                label: 'জামায়াত',
+                                data: [10, 15, 20, 23, 26, 28, 30.3],
+                                borderColor: 'rgba(76, 175, 80, 1)',
+                                backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            },
+                            {
+                                label: 'আওয়ামী লীগ',
+                                data: [45, 38, 30, 25, 22, 20, 19],
+                                borderColor: 'rgba(244, 67, 54, 1)',
+                                backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14
+                                    },
+                                    padding: 20
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 50,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    },
+                                    font: {
+                                        size: 13
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 13
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(slide => slide.classList.add('hidden'));
+            
+            if (n > totalSlides) currentSlide = totalSlides;
+            if (n < 1) currentSlide = 1;
+            
+            const targetSlide = document.querySelector(`[data-slide="${currentSlide}"]`);
+            if (targetSlide) {
+                targetSlide.classList.remove('hidden');
+            }
+            
+            document.getElementById('currentSlide').textContent = currentSlide;
+        }
+
+        function nextSlide() {
+            currentSlide++;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            showSlide(currentSlide);
+        }
+
+        function prevSlide() {
+            currentSlide--;
+            if (currentSlide < 1) currentSlide = 1;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
